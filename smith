@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SMITH</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6fb;
+        transition: 0.3s;
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .logo {
+        font-size: 26px;
+        font-weight: bold;
+        color: royalblue;
+    }
+
+    .logo span {
+        color: #d62828; /* shade of red */
+    }
+
+    #search {
+        padding: 8px 15px;
+        border-radius: 20px;
+        border: 1px solid #ccc;
+        width: 30%;
+    }
+
+    .controls {
+        display: flex;
+        gap: 10px;
+    }
+
+    button {
+        padding: 8px 14px;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    #darkBtn {
+        background: #111;
+        color: white;
+    }
+
+    #uploadBtn {
+        background: royalblue;
+        color: white;
+    }
+
+    .grid {
+        column-count: 4;
+        column-gap: 15px;
+        padding: 15px;
+    }
+
+    .card {
+        background: white;
+        margin-bottom: 15px;
+        border-radius: 12px;
+        overflow: hidden;
+        break-inside: avoid;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        position: relative;
+        transition: transform 0.3s;
+        animation: fadeIn 0.4s ease-in;
+    }
+
+    .card:hover {
+        transform: scale(1.03);
+    }
+
+    .card img {
+        width: 100%;
+        display: block;
+    }
+
+    .download {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: royalblue;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    .card p {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+        .grid { column-count: 2; }
+    }
+
+    @media (max-width: 500px) {
+        .grid { column-count: 1; }
+        #search { width: 100%; }
+    }
+
+    /* Dark Mode */
+    .dark {
+        background: #121212;
+        color: white;
+    }
+
+    .dark header {
+        background: #1e1e1e;
+    }
+
+    .dark .card {
+        background: #1e1e1e;
+    }
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">SMI<span>TH</span></div>
+
+    <input type="text" id="search" placeholder="Search images...">
+
+    <div class="controls">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <button id="uploadBtn">Upload</button>
+        <button id="darkBtn">Dark</button>
+    </div>
+</header>
+
+<div class="grid" id="grid">
+
+    <div class="card" data-title="nature">
+        <a class="download" href="https://picsum.photos/500/600?random=1" download>Download</a>
+        <img src="https://picsum.photos/500/600?random=1">
+        <p>Nature</p>
+    </div>
+
+    <div class="card" data-title="architecture">
+        <a class="download" href="https://picsum.photos/500/700?random=2" download>Download</a>
+        <img src="https://picsum.photos/500/700?random=2">
+        <p>Architecture</p>
+    </div>
+
+    <div class="card" data-title="art">
+        <a class="download" href="https://picsum.photos/500/650?random=3" download>Download</a>
+        <img src="https://picsum.photos/500/650?random=3">
+        <p>Art</p>
+    </div>
+
+</div>
+
+<script>
+
+    // Dark Mode
+    document.getElementById("darkBtn").onclick = function() {
+        document.body.classList.toggle("dark");
+    }
+
+    // Upload Feature
+    const uploadBtn = document.getElementById("uploadBtn");
+    const fileInput = document.getElementById("fileInput");
+    const grid = document.getElementById("grid");
+
+    uploadBtn.onclick = () => fileInput.click();
+
+    fileInput.onchange = function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+
+                const card = document.createElement("div");
+                card.className = "card";
+                card.setAttribute("data-title", file.name.toLowerCase());
+
+                card.innerHTML = `
+                    <a class="download" href="${e.target.result}" download="${file.name}">Download</a>
+                    <img src="${e.target.result}">
+                    <p>${file.name}</p>
+                `;
+
+                grid.prepend(card);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    // Real-time Search
+    document.getElementById("search").addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+        document.querySelectorAll(".card").forEach(card => {
+            const title = card.getAttribute("data-title");
+            card.style.display = title.includes(value) ? "block" : "none";
+        });
+    });
+
+</script>
+
+</body>
+</html>
